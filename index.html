@@ -1,719 +1,4215 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>KAMESH FINANCE</title>
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="KAMESH FINANCE">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<style>
-:root{
-  --bg: #F2F2F7;
-  --card: #FFFFFF;
-  --ink: #1C1C1E;
-  --ink-soft: #8A8A8E;
-  --sep: #E5E5EA;
-  --blue: #007AFF;
-  --green: #34C759;
-  --red: #FF3B30;
-  --gold: #B8860B;
-  --gold-bg: #FFF6E5;
-  safe-top: env(safe-area-inset-top);
-}
-*{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
-html,body{ height:100%; margin:0; overscroll-behavior-y: none; }
-body{
-  background:var(--bg);
-  font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
-  color:var(--ink);
-}
-#app{ max-width:480px; margin:0 auto; min-height:100vh; position:relative; padding-bottom: 86px; overflow-x:hidden; }
+  <meta charset="UTF-8">
 
-.tappable{ transition: transform 0.12s ease, opacity 0.12s ease; }
-.tappable:active{ transform: scale(0.96); opacity: 0.85; }
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-/* Nav bar */
-.navbar{
-  padding: calc(env(safe-area-inset-top) + 12px) 16px 10px 16px;
-  display:flex; align-items:center; justify-content:space-between;
-  position:sticky; top:0; z-index:5;
-  background: rgba(242,242,247,0.86);
-  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-}
-.navbar h1{ font-size:30px; font-weight:800; margin:0; letter-spacing:-0.02em; }
-.nav-btn{
-  width:34px; height:34px; border-radius:17px; background:var(--blue); color:#fff;
-  border:none; font-size:20px; display:flex; align-items:center; justify-content:center; cursor:pointer;
-}
+  <title>KAMESH FINANCE</title>
 
-/* Hero profit card */
-.hero{
-  margin: 6px 16px 0 16px; border-radius:20px; padding: 20px;
-  background: linear-gradient(135deg, #1C1C1E, #2C2C2E);
-  color:#fff; position:relative; overflow:hidden;
-}
-.hero::after{
-  content:''; position:absolute; right:-40px; top:-40px; width:140px; height:140px; border-radius:50%;
-  background: radial-gradient(circle, rgba(184,134,11,0.35), transparent 70%);
-}
-.hero .lbl{ font-size:13px; color:#A8A8AC; font-weight:500; }
-.hero .val{ font-size:38px; font-weight:800; margin-top:4px; letter-spacing:-0.02em; }
-.hero .sub{ font-size:12.5px; color:#A8A8AC; margin-top:6px; }
-.hero .sub b{ color:#fff; font-weight:600; }
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KAMESH FINANCE">
 
-/* Grouped stat row */
-.stats-row{ display:flex; gap:10px; margin: 12px 16px 0 16px; }
-.stat-chip{ flex:1; background:var(--card); border-radius:16px; padding:12px 14px; }
-.stat-chip .lbl{ font-size:11.5px; color:var(--ink-soft); }
-.stat-chip .val{ font-size:18px; font-weight:700; margin-top:3px; }
-.stat-chip.pending .val{ color: var(--red); }
+  <!-- Excel Export Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
-.section-label{ margin: 24px 16px 8px 16px; font-size:13px; color:var(--ink-soft); font-weight:600; text-transform:uppercase; letter-spacing:0.02em; display:flex; justify-content:space-between; align-items:center;}
-.export-link{ background:none; border:none; color:var(--blue); font-size:13px; font-weight:600; cursor:pointer; text-transform:none; letter-spacing:0; }
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --card: #FFFFFF;
+      --ink: #1C1C1E;
+      --ink-soft: #8A8A8E;
+      --sep: #E5E5EA;
+      --blue: #007AFF;
+      --green: #34C759;
+      --red: #FF3B30;
+      --gold: #B8860B;
+      --gold-bg: #FFF6E5;
+    }
 
-.list{ margin: 0 16px; display:flex; flex-direction:column; gap:10px; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-.borrower-card{ background:var(--card); border-radius:16px; padding:14px 16px; cursor:pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
-.borrower-card .row1{ display:flex; justify-content:space-between; align-items:center; }
-.borrower-card .name{ font-weight:700; font-size:16px; }
-.borrower-card .amt{ font-size:13px; color:var(--ink-soft); }
-.progress-track{ margin-top:10px; height:6px; border-radius:3px; background:var(--sep); overflow:hidden; }
-.progress-fill{ height:100%; border-radius:3px; background: linear-gradient(90deg, var(--gold), #E0A93A); transition: width 0.4s ease; }
-.row2{ display:flex; justify-content:space-between; margin-top:8px; font-size:12px; color:var(--ink-soft); }
-.row2 .done{ color:var(--green); font-weight:600; }
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      overscroll-behavior-y: none;
+    }
 
-.empty{ margin: 30px 16px; padding: 34px 16px; text-align:center; background:var(--card); border-radius:16px; color:var(--ink-soft); font-size:14px; }
+    body {
+      background: var(--bg);
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "SF Pro Text",
+        "Helvetica Neue",
+        Arial,
+        sans-serif;
+      color: var(--ink);
+    }
 
-/* Tab bar */
-.tabbar{
-  position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px;
-  display:flex; background: rgba(255,255,255,0.86); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-  border-top: 0.5px solid var(--sep); padding: 8px 0 calc(env(safe-area-inset-bottom) + 6px) 0; z-index:20;
-}
-.tab-item{ flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; background:none; border:none; cursor:pointer; color:var(--ink-soft); }
-.tab-item.active{ color:var(--blue); }
-.tab-item svg{ width:24px; height:24px; }
-.tab-item span{ font-size:10.5px; font-weight:500; }
+    button,
+    input {
+      font-family: inherit;
+    }
 
-/* Screens (tab roots) */
-.tabscreen{ display:none; opacity:0; animation: fadein 0.22s ease forwards; }
-.tabscreen.active{ display:block; }
-@keyframes fadein{ from{opacity:0;} to{opacity:1;} }
+    button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
 
-/* Push screen (detail) */
-.push-screen{
-  position:fixed; inset:0; max-width:480px; margin:0 auto; background:var(--bg);
-  transform: translateX(100%); transition: transform 0.32s cubic-bezier(0.36,0.66,0.04,1);
-  z-index:30; overflow-y:auto; -webkit-overflow-scrolling:touch;
-}
-.push-screen.active{ transform: translateX(0); }
+    #app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: 86px;
+      overflow-x: hidden;
+    }
 
-.detail-navbar{
-  padding: calc(env(safe-area-inset-top) + 12px) 16px 10px 16px;
-  display:flex; align-items:center; gap:4px; position:sticky; top:0; z-index:5;
-  background: rgba(242,242,247,0.86); backdrop-filter: blur(20px);
-}
-.back-btn{ background:none; border:none; color:var(--blue); font-size:17px; font-weight:500; cursor:pointer; display:flex; align-items:center; gap:2px; padding:4px 4px 4px 0; }
+    .tappable {
+      transition:
+        transform 0.12s ease,
+        opacity 0.12s ease;
+    }
 
-.detail-header{ padding: 8px 16px 0 16px; }
-.detail-header .dname{ font-size:26px; font-weight:800; margin:0; }
-.detail-header .dsub{ font-size:13px; color:var(--ink-soft); margin-top:4px; }
+    .tappable:active {
+      transform: scale(0.96);
+      opacity: 0.85;
+    }
 
-.stat-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin: 16px 16px 0 16px; }
-.stat{ background:var(--card); border-radius:16px; padding:14px; }
-.stat .label{ font-size:11.5px; color:var(--ink-soft); }
-.stat .value{ font-size:19px; font-weight:700; margin-top:4px; }
+    /* =========================
+       NAVBAR
+    ========================== */
 
-.today-action{ margin: 18px 16px 0 16px; }
-.mark-today-btn{
-  width:100%; padding:16px; border:none; border-radius:16px; background:var(--blue); color:#fff;
-  font-weight:700; font-size:15px; cursor:pointer;
-}
-.mark-today-btn.done{ background: var(--sep); color: var(--ink-soft); }
+    .navbar {
+      padding:
+        calc(env(safe-area-inset-top) + 12px)
+        16px
+        10px
+        16px;
 
-.day-grid-wrap{ margin: 24px 16px 0 16px; }
-.day-grid-wrap .glabel{ font-size:12.5px; color:var(--ink-soft); margin-bottom:10px; }
-.day-grid{ display:grid; grid-template-columns: repeat(10, 1fr); gap:6px; background:var(--card); border-radius:16px; padding:10px; }
-.day-cell{ aspect-ratio:1; border-radius:8px; background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--ink-soft); cursor:pointer; transition: transform 0.15s ease, background 0.2s ease; }
-.day-cell.paid{ background: var(--green); color:#fff; font-weight:700; font-size:13px; }
-.day-cell.today-marker{ box-shadow: 0 0 0 1.5px var(--blue) inset; }
-.day-cell:active{ transform: scale(0.85); }
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
 
-.log-wrap{ margin: 24px 16px 0 16px; }
-.log-wrap .glabel{ font-size:12.5px; color:var(--ink-soft); margin-bottom:10px; }
-.log-row{ display:flex; justify-content:space-between; padding: 12px 14px; background:var(--card); border-radius:14px; font-size:13px; margin-bottom:8px; cursor:pointer; }
-.log-row .ld{ color:var(--ink-soft); }
-.log-row .la{ font-weight:700; color:var(--green); }
-.log-empty{ font-size:13px; color:var(--ink-soft); padding: 14px; background:var(--card); border-radius:14px; }
+      position: sticky;
+      top: 0;
+      z-index: 5;
 
-.delete-zone{ margin: 28px 16px 0 16px; text-align:center; padding-bottom: 20px; }
-.delete-btn{ background:none; border:none; color:var(--red); font-size:14px; cursor:pointer; padding: 10px; }
+      background: rgba(242, 242, 247, 0.86);
 
-/* History tab */
-.hist-chips{ display:flex; gap:10px; margin: 6px 16px 0 16px; }
-.hist-chip{ flex:1; background:var(--card); border-radius:16px; padding:14px; }
-.hist-chip .lbl{ font-size:12px; color:var(--ink-soft); font-weight:600; }
-.hist-chip .members{ font-size:20px; font-weight:800; margin-top:6px; }
-.hist-chip .amt{ font-size:13px; color:var(--green); font-weight:600; margin-top:2px; }
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
 
-.hist-date-group{ margin: 0 16px 10px 16px; background:var(--card); border-radius:16px; overflow:hidden; }
-.hist-date-head{ padding: 13px 16px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
-.hist-date-head .hd-left .hd-date{ font-weight:700; font-size:15px; }
-.hist-date-head .hd-left .hd-count{ font-size:12px; color:var(--ink-soft); margin-top:2px; }
-.hist-date-head .hd-amt{ font-weight:700; color:var(--green); font-size:15px; }
-.hist-date-body{ max-height:0; overflow:hidden; transition: max-height 0.3s ease; border-top: 0.5px solid var(--sep); }
-.hist-date-body.open{ max-height:600px; }
-.hist-entry{ display:flex; justify-content:space-between; padding: 10px 16px; font-size:13px; border-bottom: 0.5px solid var(--sep); }
-.hist-entry:last-child{ border-bottom:none; }
-.hist-entry .he-name{ font-weight:600; }
-.hist-entry .he-time{ color:var(--ink-soft); font-size:11.5px; margin-top:1px; }
-.hist-entry .he-amt{ font-weight:600; color:var(--green); }
+    .navbar h1 {
+      font-size: 30px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
 
-/* Bottom sheet (add) */
-.sheet-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:40; opacity:0; pointer-events:none; transition: opacity 0.25s ease; }
-.sheet-backdrop.active{ opacity:1; pointer-events:auto; }
-.sheet{
-  position:fixed; left:0; right:0; bottom:0; max-width:480px; margin:0 auto; z-index:41;
-  background:var(--bg); border-radius:20px 20px 0 0; transform: translateY(100%);
-  transition: transform 0.34s cubic-bezier(0.32,0.72,0,1); max-height:88vh; overflow-y:auto;
-  padding-bottom: env(safe-area-inset-bottom);
-}
-.sheet.active{ transform: translateY(0); }
-.sheet-handle{ width:36px; height:5px; background:var(--sep); border-radius:3px; margin: 10px auto 4px auto; }
-.sheet-navbar{ display:flex; justify-content:space-between; align-items:center; padding: 8px 16px 4px 16px; }
-.sheet-navbar h2{ font-size:17px; font-weight:700; margin:0; }
-.sheet-navbar button{ background:none; border:none; font-size:16px; cursor:pointer; }
-.sheet-navbar .cancel{ color:var(--ink-soft); }
-.sheet-navbar .save{ color:var(--blue); font-weight:700; }
+    .nav-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 17px;
 
-.form-wrap{ padding: 8px 16px 24px 16px; }
-.field-group{ background:var(--card); border-radius:14px; padding: 2px 16px; margin-top:16px; }
-.field-group:first-of-type{ margin-top:8px; }
-.field{ padding: 12px 0; border-bottom: 0.5px solid var(--sep); }
-.field:last-child{ border-bottom:none; }
-.field label{ display:block; font-size:11.5px; color:var(--ink-soft); margin-bottom:3px; }
-.field input{ width:100%; border:none; background:transparent; font-size:16px; color:var(--ink); outline:none; font-family:inherit; }
-.hint{ font-size:11.5px; color:var(--ink-soft); margin: 10px 4px 0 4px; }
-.error-msg{ color:var(--red); font-size:12.5px; margin: 14px 4px 0 4px; display:none; }
+      background: var(--blue);
+      color: #fff;
 
-/* Day-edit overlay */
-.overlay{ position:fixed; inset:0; background:rgba(0,0,0,0.4); display:none; align-items:center; justify-content:center; z-index:50; padding: 20px; }
-.overlay.active{ display:flex; }
-.box{ background:var(--bg); border-radius:20px; padding:20px; max-width:340px; width:100%; }
-.box h3{ font-size:17px; font-weight:700; margin:0 0 14px 0; }
-.box p{ font-size:14px; margin:0 0 16px 0; }
-.box .field-group{ margin-top:0; }
-.box-actions{ display:flex; gap:10px; margin-top:18px; }
-.box-actions button{ flex:1; padding:13px; border:none; border-radius:14px; background:var(--card); font-weight:600; cursor:pointer; font-size:14px; }
-.box-actions .danger{ background: #FDECEA; color:var(--red); }
-.box-actions .primary{ background:var(--blue); color:#fff; }
+      border: none;
 
-.storage-warning{
-  margin: 10px 16px 0 16px; padding: 10px 14px; font-size:11.5px; line-height:1.5; border-radius:12px;
-  background: var(--gold-bg); color: var(--gold); display:none;
-}
-.storage-warning.show{ display:block; }
-</style>
+      font-size: 20px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      cursor: pointer;
+    }
+
+    /* =========================
+       HERO
+    ========================== */
+
+    .hero {
+      margin: 6px 16px 0 16px;
+      border-radius: 20px;
+      padding: 20px;
+
+      background:
+        linear-gradient(
+          135deg,
+          #1C1C1E,
+          #2C2C2E
+        );
+
+      color: #fff;
+
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+
+      position: absolute;
+
+      right: -40px;
+      top: -40px;
+
+      width: 140px;
+      height: 140px;
+
+      border-radius: 50%;
+
+      background:
+        radial-gradient(
+          circle,
+          rgba(184, 134, 11, 0.35),
+          transparent 70%
+        );
+    }
+
+    .hero .lbl {
+      font-size: 13px;
+      color: #A8A8AC;
+      font-weight: 500;
+    }
+
+    .hero .val {
+      font-size: 38px;
+      font-weight: 800;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero .sub {
+      font-size: 12.5px;
+      color: #A8A8AC;
+      margin-top: 6px;
+    }
+
+    .hero .sub b {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* =========================
+       STAT ROW
+    ========================== */
+
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      margin: 12px 16px 0 16px;
+    }
+
+    .stat-chip {
+      flex: 1;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .stat-chip .lbl {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+
+    .stat-chip .val {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .stat-chip.pending .val {
+      color: var(--red);
+    }
+
+    /* =========================
+       SECTION
+    ========================== */
+
+    .section-label {
+      margin: 24px 16px 8px 16px;
+
+      font-size: 13px;
+      color: var(--ink-soft);
+      font-weight: 600;
+
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .export-link {
+      background: none;
+      border: none;
+
+      color: var(--blue);
+
+      font-size: 13px;
+      font-weight: 600;
+
+      cursor: pointer;
+
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    /* =========================
+       BORROWER LIST
+    ========================== */
+
+    .list {
+      margin: 0 16px;
+
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .borrower-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px 16px;
+
+      cursor: pointer;
+
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .borrower-card .row1 {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .borrower-card .name {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .borrower-card .amt {
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .progress-track {
+      margin-top: 10px;
+      height: 6px;
+
+      border-radius: 3px;
+
+      background: var(--sep);
+
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+
+      border-radius: 3px;
+
+      background:
+        linear-gradient(
+          90deg,
+          var(--gold),
+          #E0A93A
+        );
+
+      transition: width 0.4s ease;
+    }
+
+    .row2 {
+      display: flex;
+      justify-content: space-between;
+
+      margin-top: 8px;
+
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .row2 .done {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .empty {
+      margin: 30px 16px;
+
+      padding: 34px 16px;
+
+      text-align: center;
+
+      background: var(--card);
+
+      border-radius: 16px;
+
+      color: var(--ink-soft);
+
+      font-size: 14px;
+    }
+
+    /* =========================
+       TAB BAR
+    ========================== */
+
+    .tabbar {
+      position: fixed;
+
+      bottom: 0;
+      left: 50%;
+
+      transform: translateX(-50%);
+
+      width: 100%;
+      max-width: 480px;
+
+      display: flex;
+
+      background:
+        rgba(255, 255, 255, 0.86);
+
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+
+      border-top:
+        0.5px solid var(--sep);
+
+      padding:
+        8px 0
+        calc(env(safe-area-inset-bottom) + 6px)
+        0;
+
+      z-index: 20;
+    }
+
+    .tab-item {
+      flex: 1;
+
+      display: flex;
+      flex-direction: column;
+
+      align-items: center;
+
+      gap: 3px;
+
+      background: none;
+      border: none;
+
+      cursor: pointer;
+
+      color: var(--ink-soft);
+    }
+
+    .tab-item.active {
+      color: var(--blue);
+    }
+
+    .tab-item svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .tab-item span {
+      font-size: 10.5px;
+      font-weight: 500;
+    }
+
+    /* =========================
+       SCREENS
+    ========================== */
+
+    .tabscreen {
+      display: none;
+      opacity: 0;
+
+      animation:
+        fadein 0.22s ease forwards;
+    }
+
+    .tabscreen.active {
+      display: block;
+    }
+
+    @keyframes fadein {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* =========================
+       DETAIL SCREEN
+    ========================== */
+
+    .push-screen {
+      position: fixed;
+
+      inset: 0;
+
+      max-width: 480px;
+
+      margin: 0 auto;
+
+      background: var(--bg);
+
+      transform: translateX(100%);
+
+      transition:
+        transform 0.32s
+        cubic-bezier(0.36, 0.66, 0.04, 1);
+
+      z-index: 30;
+
+      overflow-y: auto;
+
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .push-screen.active {
+      transform: translateX(0);
+    }
+
+    .detail-navbar {
+      padding:
+        calc(env(safe-area-inset-top) + 12px)
+        16px
+        10px
+        16px;
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 4px;
+
+      position: sticky;
+      top: 0;
+
+      z-index: 5;
+
+      background:
+        rgba(242, 242, 247, 0.86);
+
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+
+      color: var(--blue);
+
+      font-size: 17px;
+      font-weight: 500;
+
+      cursor: pointer;
+
+      display: flex;
+      align-items: center;
+
+      gap: 2px;
+
+      padding: 4px 4px 4px 0;
+    }
+
+    .detail-header {
+      padding: 8px 16px 0 16px;
+    }
+
+    .detail-header .dname {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .detail-header .dsub {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-top: 4px;
+    }
+
+    .stat-grid {
+      display: grid;
+
+      grid-template-columns: 1fr 1fr;
+
+      gap: 10px;
+
+      margin: 16px 16px 0 16px;
+    }
+
+    .stat {
+      background: var(--card);
+
+      border-radius: 16px;
+
+      padding: 14px;
+    }
+
+    .stat .label {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+
+    .stat .value {
+      font-size: 19px;
+      font-weight: 700;
+
+      margin-top: 4px;
+    }
+
+    /* =========================
+       TODAY ACTION
+    ========================== */
+
+    .today-action {
+      margin: 18px 16px 0 16px;
+    }
+
+    .mark-today-btn {
+      width: 100%;
+
+      padding: 16px;
+
+      border: none;
+
+      border-radius: 16px;
+
+      background: var(--blue);
+
+      color: #fff;
+
+      font-weight: 700;
+
+      font-size: 15px;
+
+      cursor: pointer;
+    }
+
+    .mark-today-btn.done {
+      background: var(--sep);
+      color: var(--ink-soft);
+    }
+
+    /* =========================
+       DAY GRID
+    ========================== */
+
+    .day-grid-wrap {
+      margin: 24px 16px 0 16px;
+    }
+
+    .day-grid-wrap .glabel {
+      font-size: 12.5px;
+
+      color: var(--ink-soft);
+
+      margin-bottom: 10px;
+    }
+
+    .day-grid {
+      display: grid;
+
+      grid-template-columns:
+        repeat(10, 1fr);
+
+      gap: 6px;
+
+      background: var(--card);
+
+      border-radius: 16px;
+
+      padding: 10px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1;
+
+      border-radius: 8px;
+
+      background: var(--bg);
+
+      display: flex;
+
+      align-items: center;
+      justify-content: center;
+
+      font-size: 11px;
+
+      color: var(--ink-soft);
+
+      cursor: pointer;
+
+      transition:
+        transform 0.15s ease,
+        background 0.2s ease;
+    }
+
+    .day-cell.paid {
+      background: var(--green);
+
+      color: #fff;
+
+      font-weight: 700;
+
+      font-size: 13px;
+    }
+
+    .day-cell.today-marker {
+      box-shadow:
+        0 0 0 1.5px var(--blue) inset;
+    }
+
+    .day-cell:active {
+      transform: scale(0.85);
+    }
+
+    /* =========================
+       LOG
+    ========================== */
+
+    .log-wrap {
+      margin: 24px 16px 0 16px;
+    }
+
+    .log-wrap .glabel {
+      font-size: 12.5px;
+
+      color: var(--ink-soft);
+
+      margin-bottom: 10px;
+    }
+
+    .log-row {
+      display: flex;
+
+      justify-content: space-between;
+
+      padding: 12px 14px;
+
+      background: var(--card);
+
+      border-radius: 14px;
+
+      font-size: 13px;
+
+      margin-bottom: 8px;
+
+      cursor: pointer;
+    }
+
+    .log-row .ld {
+      color: var(--ink-soft);
+    }
+
+    .log-row .la {
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .log-empty {
+      font-size: 13px;
+
+      color: var(--ink-soft);
+
+      padding: 14px;
+
+      background: var(--card);
+
+      border-radius: 14px;
+    }
+
+    /* =========================
+       DELETE
+    ========================== */
+
+    .delete-zone {
+      margin: 28px 16px 0 16px;
+
+      text-align: center;
+
+      padding-bottom: 20px;
+    }
+
+    .delete-btn {
+      background: none;
+
+      border: none;
+
+      color: var(--red);
+
+      font-size: 14px;
+
+      cursor: pointer;
+
+      padding: 10px;
+    }
+
+    /* =========================
+       HISTORY
+    ========================== */
+
+    .hist-chips {
+      display: flex;
+
+      gap: 10px;
+
+      margin: 6px 16px 0 16px;
+    }
+
+    .hist-chip {
+      flex: 1;
+
+      background: var(--card);
+
+      border-radius: 16px;
+
+      padding: 14px;
+    }
+
+    .hist-chip .lbl {
+      font-size: 12px;
+
+      color: var(--ink-soft);
+
+      font-weight: 600;
+    }
+
+    .hist-chip .members {
+      font-size: 20px;
+
+      font-weight: 800;
+
+      margin-top: 6px;
+    }
+
+    .hist-chip .amt {
+      font-size: 13px;
+
+      color: var(--green);
+
+      font-weight: 600;
+
+      margin-top: 2px;
+    }
+
+    .hist-date-group {
+      margin: 0 16px 10px 16px;
+
+      background: var(--card);
+
+      border-radius: 16px;
+
+      overflow: hidden;
+    }
+
+    .hist-date-head {
+      padding: 13px 16px;
+
+      display: flex;
+
+      justify-content: space-between;
+
+      align-items: center;
+
+      cursor: pointer;
+    }
+
+    .hist-date-head .hd-left .hd-date {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .hist-date-head .hd-left .hd-count {
+      font-size: 12px;
+
+      color: var(--ink-soft);
+
+      margin-top: 2px;
+    }
+
+    .hist-date-head .hd-amt {
+      font-weight: 700;
+
+      color: var(--green);
+
+      font-size: 15px;
+    }
+
+    .hist-date-body {
+      max-height: 0;
+
+      overflow: hidden;
+
+      transition:
+        max-height 0.3s ease;
+
+      border-top:
+        0.5px solid var(--sep);
+    }
+
+    .hist-date-body.open {
+      max-height: 600px;
+    }
+
+    .hist-entry {
+      display: flex;
+
+      justify-content: space-between;
+
+      padding: 10px 16px;
+
+      font-size: 13px;
+
+      border-bottom:
+        0.5px solid var(--sep);
+    }
+
+    .hist-entry:last-child {
+      border-bottom: none;
+    }
+
+    .hist-entry .he-name {
+      font-weight: 600;
+    }
+
+    .hist-entry .he-time {
+      color: var(--ink-soft);
+
+      font-size: 11.5px;
+
+      margin-top: 1px;
+    }
+
+    .hist-entry .he-amt {
+      font-weight: 600;
+
+      color: var(--green);
+    }
+
+    /* =========================
+       ADD SHEET
+    ========================== */
+
+    .sheet-backdrop {
+      position: fixed;
+
+      inset: 0;
+
+      background:
+        rgba(0, 0, 0, 0.4);
+
+      z-index: 40;
+
+      opacity: 0;
+
+      pointer-events: none;
+
+      transition:
+        opacity 0.25s ease;
+    }
+
+    .sheet-backdrop.active {
+      opacity: 1;
+
+      pointer-events: auto;
+    }
+
+    .sheet {
+      position: fixed;
+
+      left: 0;
+      right: 0;
+      bottom: 0;
+
+      max-width: 480px;
+
+      margin: 0 auto;
+
+      z-index: 41;
+
+      background: var(--bg);
+
+      border-radius:
+        20px 20px 0 0;
+
+      transform:
+        translateY(100%);
+
+      transition:
+        transform 0.34s
+        cubic-bezier(0.32, 0.72, 0, 1);
+
+      max-height: 88vh;
+
+      overflow-y: auto;
+
+      padding-bottom:
+        env(safe-area-inset-bottom);
+    }
+
+    .sheet.active {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 5px;
+
+      background: var(--sep);
+
+      border-radius: 3px;
+
+      margin:
+        10px auto 4px auto;
+    }
+
+    .sheet-navbar {
+      display: flex;
+
+      justify-content: space-between;
+
+      align-items: center;
+
+      padding:
+        8px 16px 4px 16px;
+    }
+
+    .sheet-navbar h2 {
+      font-size: 17px;
+
+      font-weight: 700;
+
+      margin: 0;
+    }
+
+    .sheet-navbar button {
+      background: none;
+
+      border: none;
+
+      font-size: 16px;
+
+      cursor: pointer;
+    }
+
+    .sheet-navbar .cancel {
+      color: var(--ink-soft);
+    }
+
+    .sheet-navbar .save {
+      color: var(--blue);
+
+      font-weight: 700;
+    }
+
+    .form-wrap {
+      padding:
+        8px 16px 24px 16px;
+    }
+
+    .field-group {
+      background: var(--card);
+
+      border-radius: 14px;
+
+      padding: 2px 16px;
+
+      margin-top: 16px;
+    }
+
+    .field-group:first-of-type {
+      margin-top: 8px;
+    }
+
+    .field {
+      padding: 12px 0;
+
+      border-bottom:
+        0.5px solid var(--sep);
+    }
+
+    .field:last-child {
+      border-bottom: none;
+    }
+
+    .field label {
+      display: block;
+
+      font-size: 11.5px;
+
+      color: var(--ink-soft);
+
+      margin-bottom: 3px;
+    }
+
+    .field input {
+      width: 100%;
+
+      border: none;
+
+      background: transparent;
+
+      font-size: 16px;
+
+      color: var(--ink);
+
+      outline: none;
+
+      font-family: inherit;
+    }
+
+    .hint {
+      font-size: 11.5px;
+
+      color: var(--ink-soft);
+
+      margin:
+        10px 4px 0 4px;
+    }
+
+    .error-msg {
+      color: var(--red);
+
+      font-size: 12.5px;
+
+      margin:
+        14px 4px 0 4px;
+
+      display: none;
+    }
+
+    /* =========================
+       OVERLAYS
+    ========================== */
+
+    .overlay {
+      position: fixed;
+
+      inset: 0;
+
+      background:
+        rgba(0, 0, 0, 0.4);
+
+      display: none;
+
+      align-items: center;
+      justify-content: center;
+
+      z-index: 50;
+
+      padding: 20px;
+    }
+
+    .overlay.active {
+      display: flex;
+    }
+
+    .box {
+      background: var(--bg);
+
+      border-radius: 20px;
+
+      padding: 20px;
+
+      max-width: 340px;
+
+      width: 100%;
+    }
+
+    .box h3 {
+      font-size: 17px;
+
+      font-weight: 700;
+
+      margin:
+        0 0 14px 0;
+    }
+
+    .box p {
+      font-size: 14px;
+
+      margin:
+        0 0 16px 0;
+    }
+
+    .box .field-group {
+      margin-top: 0;
+    }
+
+    .box-actions {
+      display: flex;
+
+      gap: 10px;
+
+      margin-top: 18px;
+    }
+
+    .box-actions button {
+      flex: 1;
+
+      padding: 13px;
+
+      border: none;
+
+      border-radius: 14px;
+
+      background: var(--card);
+
+      font-weight: 600;
+
+      cursor: pointer;
+
+      font-size: 14px;
+    }
+
+    .box-actions .danger {
+      background: #FDECEA;
+
+      color: var(--red);
+    }
+
+    .box-actions .primary {
+      background: var(--blue);
+
+      color: #fff;
+    }
+
+    /* =========================
+       STORAGE WARNING
+    ========================== */
+
+    .storage-warning {
+      margin:
+        10px 16px 0 16px;
+
+      padding:
+        10px 14px;
+
+      font-size: 11.5px;
+
+      line-height: 1.5;
+
+      border-radius: 12px;
+
+      background: var(--gold-bg);
+
+      color: var(--gold);
+
+      display: none;
+    }
+
+    .storage-warning.show {
+      display: block;
+    }
+  </style>
 </head>
+
 <body>
 
-<div id="app">
+  <div id="app">
 
-  <!-- HOME TAB -->
-  <div class="tabscreen active" id="tab-home">
-    <div class="navbar">
-      <h1>KAMESH FINANCE</h1>
-      <button class="nav-btn tappable" onclick="openAddSheet()">+</button>
-    </div>
+    <!-- =====================================================
+         HOME TAB
+    ====================================================== -->
 
-    <div class="storage-warning" id="storage-warning">
-      This page isn't saving your data right now — open the saved file directly in your phone's browser (not inside Claude) for your entries to be kept.
-    </div>
+    <div class="tabscreen active" id="tab-home">
 
-    <div class="hero">
-      <div class="lbl">Current profit</div>
-      <div class="val" id="hero-profit">₹0</div>
-      <div class="sub" id="hero-sub"></div>
-    </div>
+      <div class="navbar">
 
-    <div class="stats-row">
-      <div class="stat-chip"><div class="lbl">Given out</div><div class="val" id="s-given"></div></div>
-      <div class="stat-chip"><div class="lbl">Collected</div><div class="val" id="s-collected"></div></div>
-      <div class="stat-chip pending"><div class="lbl">Pending</div><div class="val" id="s-pending"></div></div>
-    </div>
+        <h1>KAMESH FINANCE</h1>
 
-    <div class="section-label">
-      <span>Borrowers</span>
-      <button class="export-link" onclick="exportExcel()">Export</button>
-    </div>
-    <div class="list" id="borrower-list"></div>
-    <div class="empty" id="empty-state" style="display:none;">No borrowers yet. Tap + to add one.</div>
-  </div>
+        <button
+          class="nav-btn tappable"
+          onclick="openAddSheet()"
+          aria-label="Add borrower">
+          +
+        </button>
 
-  <!-- HISTORY TAB -->
-  <div class="tabscreen" id="tab-history">
-    <div class="navbar"><h1>History</h1></div>
-
-    <div class="hist-chips">
-      <div class="hist-chip">
-        <div class="lbl">Yesterday</div>
-        <div class="members" id="h-yesterday-members">0</div>
-        <div class="amt" id="h-yesterday-amt">₹0</div>
       </div>
-      <div class="hist-chip">
-        <div class="lbl">Today</div>
-        <div class="members" id="h-today-members">0</div>
-        <div class="amt" id="h-today-amt">₹0</div>
+
+      <div
+        class="storage-warning"
+        id="storage-warning">
+        This page isn't saving your data right now.
+        Please open the saved HTML file directly in your
+        browser instead of inside an embedded preview.
       </div>
-    </div>
 
-    <div class="section-label"><span>By date</span></div>
-    <div id="history-list"></div>
-    <div class="empty" id="history-empty" style="display:none;">No collections logged yet.</div>
-  </div>
+      <!-- HERO -->
 
-  <div class="tabbar">
-    <button class="tab-item active" id="tabbtn-home" onclick="switchTab('home')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
-      <span>Home</span>
-    </button>
-    <button class="tab-item" id="tabbtn-history" onclick="switchTab('history')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-      <span>History</span>
-    </button>
-  </div>
+      <div class="hero">
 
-</div>
-
-<!-- DETAIL PUSH SCREEN -->
-<div class="push-screen" id="screen-detail">
-  <div class="detail-navbar">
-    <button class="back-btn tappable" onclick="closeDetail()">‹ Back</button>
-  </div>
-  <div class="detail-header">
-    <div class="dname" id="d-name"></div>
-    <div class="dsub" id="d-sub"></div>
-  </div>
-
-  <div class="stat-grid">
-    <div class="stat"><div class="label">Collected so far</div><div class="value" id="d-collected"></div></div>
-    <div class="stat"><div class="label">Remaining</div><div class="value" id="d-remaining"></div></div>
-    <div class="stat"><div class="label">Days paid</div><div class="value" id="d-days"></div></div>
-    <div class="stat"><div class="label">Profit locked in</div><div class="value" id="d-profit"></div></div>
-  </div>
-
-  <div class="today-action">
-    <button class="mark-today-btn tappable" id="mark-today-btn" onclick="markNextUnpaid()"></button>
-  </div>
-
-  <div class="day-grid-wrap">
-    <div class="glabel">Tap a day to tick it — date &amp; time save automatically. Tap a ticked day again to fix or undo it.</div>
-    <div class="day-grid" id="day-grid"></div>
-  </div>
-
-  <div class="log-wrap">
-    <div class="glabel">Collection log</div>
-    <div id="log-list"></div>
-  </div>
-
-  <div class="delete-zone">
-    <button class="delete-btn" onclick="confirmDelete()">Delete this borrower</button>
-  </div>
-</div>
-
-<!-- ADD SHEET -->
-<div class="sheet-backdrop" id="sheet-backdrop" onclick="closeAddSheet()"></div>
-<div class="sheet" id="sheet-add">
-  <div class="sheet-handle"></div>
-  <div class="sheet-navbar">
-    <button class="cancel" onclick="closeAddSheet()">Cancel</button>
-    <h2>New borrower</h2>
-    <button class="save" onclick="saveBorrower()">Save</button>
-  </div>
-  <div class="form-wrap">
-    <div class="field-group">
-      <div class="field"><label>Name</label><input type="text" id="f-name" placeholder="e.g. Kamesh"></div>
-      <div class="field"><label>Amount given to them (₹)</label><input type="number" id="f-given" placeholder="9000" inputmode="decimal"></div>
-      <div class="field"><label>Total to collect back (₹)</label><input type="number" id="f-total" placeholder="10000" inputmode="decimal"></div>
-      <div class="field"><label>Daily collection amount (₹)</label><input type="number" id="f-daily" placeholder="100" inputmode="decimal"></div>
-      <div class="field"><label>Start date</label><input type="date" id="f-start"></div>
-    </div>
-    <div class="hint">Days will be calculated automatically, counted from the start date.</div>
-    <div class="error-msg" id="form-error">Please fill in all fields with valid numbers.</div>
-  </div>
-</div>
-
-<!-- DAY EDIT OVERLAY -->
-<div class="overlay" id="day-overlay">
-  <div class="box">
-    <h3 id="day-overlay-title">Day 1</h3>
-    <div class="field-group">
-      <div class="field"><label>Date &amp; time collected</label><input type="datetime-local" id="day-datetime"></div>
-      <div class="field"><label>Amount collected (₹)</label><input type="number" id="day-amount" inputmode="decimal"></div>
-    </div>
-    <div class="box-actions">
-      <button onclick="closeDayOverlay()">Cancel</button>
-      <button class="primary" onclick="saveDayOverlay()">Save</button>
-    </div>
-    <div class="box-actions" style="margin-top:8px;" id="unmark-row">
-      <button class="danger" style="flex:1;" onclick="unmarkDayOverlay()">Undo this tick</button>
-    </div>
-  </div>
-</div>
-
-<div class="overlay" id="confirm-overlay">
-  <div class="box">
-    <p>Delete this borrower and all their collection history? This can't be undone.</p>
-    <div class="box-actions">
-      <button onclick="closeConfirm()">Cancel</button>
-      <button class="danger" onclick="doDelete()">Delete</button>
-    </div>
-  </div>
-</div>
-
-<script>
-let borrowers = [];
-let currentId = null;
-let currentDayIndex = null;
-const STORAGE_KEY = 'kamesh_finance_borrowers_v1';
-
-function fmt(n){ return '₹' + Math.round(n).toLocaleString('en-IN'); }
-function todayStr(){ return new Date().toISOString().slice(0,10); }
-function yesterdayStr(){ const d = new Date(); d.setDate(d.getDate()-1); return d.toISOString().slice(0,10); }
-function nowLocalStamp(){
-  const d = new Date();
-  const pad = n => String(n).padStart(2,'0');
-  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
-}
-function shortDateLabel(stamp){ const d = new Date(stamp); return d.getDate() + '/' + (d.getMonth()+1); }
-function fullStampLabel(stamp){
-  const d = new Date(stamp);
-  return d.toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}) + ' · ' + d.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
-}
-function dayIndexFromStart(startDate){
-  const start = new Date(startDate + 'T00:00:00');
-  const now = new Date(todayStr() + 'T00:00:00');
-  return Math.floor((now - start) / (1000*60*60*24));
-}
-
-function loadData(){
-  try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    borrowers = raw ? JSON.parse(raw) : [];
-    localStorage.setItem(STORAGE_KEY, localStorage.getItem(STORAGE_KEY) || '[]');
-  }catch(e){
-    borrowers = [];
-    document.getElementById('storage-warning').classList.add('show');
-  }
-  renderHome(); renderHistory();
-}
-function saveData(){
-  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(borrowers)); }
-  catch(e){ document.getElementById('storage-warning').classList.add('show'); }
-}
-
-function switchTab(tab){
-  document.querySelectorAll('.tabscreen').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.tab-item').forEach(s => s.classList.remove('active'));
-  document.getElementById('tab-' + tab).classList.add('active');
-  document.getElementById('tabbtn-' + tab).classList.add('active');
-  if(tab === 'home') renderHome();
-  if(tab === 'history') renderHistory();
-}
-
-function openAddSheet(){
-  document.getElementById('f-name').value = '';
-  document.getElementById('f-given').value = '';
-  document.getElementById('f-total').value = '';
-  document.getElementById('f-daily').value = '';
-  document.getElementById('f-start').value = todayStr();
-  document.getElementById('form-error').style.display = 'none';
-  document.getElementById('sheet-backdrop').classList.add('active');
-  document.getElementById('sheet-add').classList.add('active');
-}
-function closeAddSheet(){
-  document.getElementById('sheet-backdrop').classList.remove('active');
-  document.getElementById('sheet-add').classList.remove('active');
-}
-
-function paidEntries(b){ return Object.entries(b.payments || {}).filter(([k,v]) => v && v.paid); }
-function collectedAmount(b){ return paidEntries(b).reduce((sum, [k,v]) => sum + Number(v.amount || 0), 0); }
-function realizedProfit(b){
-  const totalDays = Math.round(b.totalCollect / b.dailyAmount);
-  const profitPerDay = (b.totalCollect - b.amountGiven) / totalDays;
-  return paidEntries(b).length * profitPerDay;
-}
-
-function renderHome(){
-  let totalGiven = 0, totalCollected = 0, totalToCollect = 0, totalPotentialProfit = 0, totalRealizedProfit = 0;
-  borrowers.forEach(b => {
-    totalGiven += b.amountGiven;
-    totalToCollect += b.totalCollect;
-    totalCollected += collectedAmount(b);
-    totalPotentialProfit += (b.totalCollect - b.amountGiven);
-    totalRealizedProfit += realizedProfit(b);
-  });
-  const pending = totalToCollect - totalCollected;
-
-  document.getElementById('hero-profit').textContent = fmt(totalRealizedProfit);
-  document.getElementById('hero-sub').innerHTML = `<b>${fmt(totalPotentialProfit)}</b> total profit once every cycle finishes`;
-  document.getElementById('s-given').textContent = fmt(totalGiven);
-  document.getElementById('s-collected').textContent = fmt(totalCollected);
-  document.getElementById('s-pending').textContent = fmt(pending);
-
-  const list = document.getElementById('borrower-list');
-  const empty = document.getElementById('empty-state');
-  if(borrowers.length === 0){ list.innerHTML = ''; empty.style.display = 'block'; return; }
-  empty.style.display = 'none';
-
-  list.innerHTML = borrowers.map(b => {
-    const totalDays = Math.round(b.totalCollect / b.dailyAmount);
-    const paidDays = paidEntries(b).length;
-    const pct = Math.min(100, Math.round((paidDays/totalDays)*100));
-    const collected = collectedAmount(b);
-    return `
-      <div class="borrower-card tappable" onclick="openDetail('${b.id}')">
-        <div class="row1"><span class="name">${escapeHtml(b.name)}</span><span class="amt">${fmt(b.dailyAmount)}/day</span></div>
-        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-        <div class="row2"><span class="done">${paidDays}/${totalDays} days</span><span>${fmt(collected)} of ${fmt(b.totalCollect)}</span></div>
-      </div>
-    `;
-  }).join('');
-}
-
-function escapeHtml(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
-
-function saveBorrower(){
-  const name = document.getElementById('f-name').value.trim();
-  const given = parseFloat(document.getElementById('f-given').value);
-  const total = parseFloat(document.getElementById('f-total').value);
-  const daily = parseFloat(document.getElementById('f-daily').value);
-  const start = document.getElementById('f-start').value || todayStr();
-  if(!name || isNaN(given) || isNaN(total) || isNaN(daily) || given <= 0 || total <= 0 || daily <= 0){
-    document.getElementById('form-error').style.display = 'block';
-    return;
-  }
-  borrowers.push({ id: 'b_' + Date.now(), name, amountGiven: given, totalCollect: total, dailyAmount: daily, startDate: start, payments: {} });
-  saveData();
-  closeAddSheet();
-  renderHome();
-}
-
-function openDetail(id){
-  currentId = id;
-  document.getElementById('screen-detail').classList.add('active');
-  renderDetail();
-}
-function closeDetail(){
-  document.getElementById('screen-detail').classList.remove('active');
-  renderHome(); renderHistory();
-}
-
-function renderDetail(){
-  const b = borrowers.find(x => x.id === currentId);
-  if(!b) { closeDetail(); return; }
-
-  const totalDays = Math.round(b.totalCollect / b.dailyAmount);
-  const paidDays = paidEntries(b).length;
-  const collected = collectedAmount(b);
-  const remaining = b.totalCollect - collected;
-  const profitLocked = realizedProfit(b);
-
-  document.getElementById('d-name').textContent = b.name;
-  document.getElementById('d-sub').textContent = `Given ${fmt(b.amountGiven)} · ${fmt(b.dailyAmount)}/day for ${totalDays} days · started ${shortDateLabel(b.startDate)}`;
-  document.getElementById('d-collected').textContent = fmt(collected);
-  document.getElementById('d-remaining').textContent = fmt(remaining);
-  document.getElementById('d-days').textContent = paidDays + ' / ' + totalDays;
-  document.getElementById('d-profit').textContent = fmt(profitLocked);
-
-  const nextUnpaidIdx = findNextUnpaid(b, totalDays);
-  const btn = document.getElementById('mark-today-btn');
-  if(nextUnpaidIdx === -1){ btn.textContent = 'Cycle complete'; btn.classList.add('done'); }
-  else { btn.textContent = `Tick day ${nextUnpaidIdx+1} collected now (${fmt(b.dailyAmount)})`; btn.classList.remove('done'); }
-
-  const todayIdx = dayIndexFromStart(b.startDate);
-  const grid = document.getElementById('day-grid');
-  let cells = '';
-  for(let i=0; i<totalDays; i++){
-    const entry = b.payments && b.payments[String(i)];
-    const paid = !!(entry && entry.paid);
-    const isToday = i === todayIdx;
-    cells += `<div class="day-cell ${paid ? 'paid' : ''} ${isToday ? 'today-marker' : ''}" onclick="cellTap(${i})">${paid ? '✓' : (i+1)}</div>`;
-  }
-  grid.innerHTML = cells;
-
-  const entries = paidEntries(b).map(([k,v]) => ({idx: Number(k), stamp: v.stamp || v.date, amount: v.amount}));
-  entries.sort((a,c) => (a.stamp < c.stamp ? 1 : -1));
-  const logList = document.getElementById('log-list');
-  logList.innerHTML = entries.length === 0
-    ? '<div class="log-empty">No collections logged yet.</div>'
-    : entries.map(e => `<div class="log-row" onclick="openDayOverlay(${e.idx})"><span class="ld">Day ${e.idx+1} · ${fullStampLabel(e.stamp)}</span><span class="la">${fmt(e.amount)}</span></div>`).join('');
-}
-
-function findNextUnpaid(b, totalDays){
-  for(let i=0; i<totalDays; i++){ const entry = b.payments && b.payments[String(i)]; if(!(entry && entry.paid)) return i; }
-  return -1;
-}
-
-function cellTap(i){
-  const b = borrowers.find(x => x.id === currentId);
-  if(!b) return;
-  const entry = b.payments && b.payments[String(i)];
-  if(entry && entry.paid){ openDayOverlay(i); return; }
-  if(!b.payments) b.payments = {};
-  b.payments[String(i)] = { paid: true, stamp: nowLocalStamp(), amount: b.dailyAmount };
-  saveData();
-  renderDetail();
-}
-function markNextUnpaid(){
-  const b = borrowers.find(x => x.id === currentId);
-  if(!b) return;
-  const totalDays = Math.round(b.totalCollect / b.dailyAmount);
-  const idx = findNextUnpaid(b, totalDays);
-  if(idx === -1) return;
-  cellTap(idx);
-}
-
-function openDayOverlay(i){
-  const b = borrowers.find(x => x.id === currentId);
-  if(!b) return;
-  currentDayIndex = i;
-  const entry = b.payments && b.payments[String(i)];
-  document.getElementById('day-overlay-title').textContent = 'Day ' + (i+1);
-  document.getElementById('day-datetime').value = entry ? entry.stamp : nowLocalStamp();
-  document.getElementById('day-amount').value = entry ? entry.amount : b.dailyAmount;
-  document.getElementById('unmark-row').style.display = entry && entry.paid ? 'flex' : 'none';
-  document.getElementById('day-overlay').classList.add('active');
-}
-function closeDayOverlay(){ document.getElementById('day-overlay').classList.remove('active'); }
-function saveDayOverlay(){
-  const b = borrowers.find(x => x.id === currentId);
-  if(!b) return;
-  const stamp = document.getElementById('day-datetime').value || nowLocalStamp();
-  const amount = parseFloat(document.getElementById('day-amount').value);
-  if(isNaN(amount) || amount <= 0) return;
-  if(!b.payments) b.payments = {};
-  b.payments[String(currentDayIndex)] = { paid: true, stamp, amount };
-  saveData();
-  closeDayOverlay();
-  renderDetail();
-}
-function unmarkDayOverlay(){
-  const b = borrowers.find(x => x.id === currentId);
-  if(!b) return;
-  if(b.payments) delete b.payments[String(currentDayIndex)];
-  saveData();
-  closeDayOverlay();
-  renderDetail();
-}
-
-function confirmDelete(){ document.getElementById('confirm-overlay').classList.add('active'); }
-function closeConfirm(){ document.getElementById('confirm-overlay').classList.remove('active'); }
-function doDelete(){
-  borrowers = borrowers.filter(b => b.id !== currentId);
-  saveData();
-  closeConfirm();
-  closeDetail();
-}
-
-/* ---------- HISTORY ---------- */
-function buildHistoryIndex(){
-  const map = {};
-  borrowers.forEach(b => {
-    paidEntries(b).forEach(([k,v]) => {
-      const dateKey = (v.stamp || v.date || '').slice(0,10);
-      if(!dateKey) return;
-      if(!map[dateKey]) map[dateKey] = [];
-      map[dateKey].push({ name: b.name, amount: v.amount, stamp: v.stamp || v.date });
-    });
-  });
-  return map;
-}
-
-function renderHistory(){
-  const map = buildHistoryIndex();
-
-  const y = map[yesterdayStr()] || [];
-  const t = map[todayStr()] || [];
-  document.getElementById('h-yesterday-members').textContent = y.length;
-  document.getElementById('h-yesterday-amt').textContent = fmt(y.reduce((s,e)=>s+Number(e.amount||0),0));
-  document.getElementById('h-today-members').textContent = t.length;
-  document.getElementById('h-today-amt').textContent = fmt(t.reduce((s,e)=>s+Number(e.amount||0),0));
-
-  const dates = Object.keys(map).sort((a,c) => (a < c ? 1 : -1));
-  const listEl = document.getElementById('history-list');
-  const emptyEl = document.getElementById('history-empty');
-
-  if(dates.length === 0){ listEl.innerHTML = ''; emptyEl.style.display = 'block'; return; }
-  emptyEl.style.display = 'none';
-
-  listEl.innerHTML = dates.map(dateKey => {
-    const entries = map[dateKey].sort((a,c) => (a.stamp < c.stamp ? 1 : -1));
-    const total = entries.reduce((s,e)=>s+Number(e.amount||0),0);
-    const d = new Date(dateKey + 'T12:00:00');
-    const label = d.toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric', weekday:'short'});
-    const gid = 'hg_' + dateKey;
-    return `
-      <div class="hist-date-group">
-        <div class="hist-date-head tappable" onclick="toggleHistGroup('${gid}')">
-          <div class="hd-left"><div class="hd-date">${label}</div><div class="hd-count">${entries.length} member${entries.length===1?'':'s'} collected</div></div>
-          <div class="hd-amt">${fmt(total)}</div>
+        <div class="lbl">
+          Current profit
         </div>
-        <div class="hist-date-body" id="${gid}">
-          ${entries.map(e => `
-            <div class="hist-entry">
-              <div><div class="he-name">${escapeHtml(e.name)}</div><div class="he-time">${new Date(e.stamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</div></div>
-              <div class="he-amt">${fmt(e.amount)}</div>
-            </div>
-          `).join('')}
+
+        <div
+          class="val"
+          id="hero-profit">
+          ₹0
         </div>
+
+        <div
+          class="sub"
+          id="hero-sub">
+          ₹0 total profit once every cycle finishes
+        </div>
+
       </div>
-    `;
-  }).join('');
-}
 
-function toggleHistGroup(id){
-  document.getElementById(id).classList.toggle('open');
-}
+      <!-- STATS -->
 
-/* ---------- EXCEL EXPORT ---------- */
-function safeSheetName(name, usedNames){
-  let base = name.replace(/[\\\/\?\*\[\]:]/g, ' ').trim().slice(0,28) || 'Borrower';
-  let out = base, n = 1;
-  while(usedNames.has(out)){ out = base.slice(0,25) + '_' + (++n); }
-  usedNames.add(out);
-  return out;
-}
-function exportExcel(){
-  if(borrowers.length === 0) return;
-  const wb = XLSX.utils.book_new();
-  const summaryRows = [['Name','Amount Given (₹)','Total To Collect (₹)','Daily Amount (₹)','Days','Collected (₹)','Pending (₹)','Profit (₹)']];
-  borrowers.forEach(b => {
-    const totalDays = Math.round(b.totalCollect / b.dailyAmount);
-    const collected = collectedAmount(b);
-    summaryRows.push([b.name, b.amountGiven, b.totalCollect, b.dailyAmount, totalDays, collected, b.totalCollect - collected, b.totalCollect - b.amountGiven]);
-  });
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryRows), 'Summary');
-  const usedNames = new Set(['Summary']);
-  borrowers.forEach(b => {
-    const totalDays = Math.round(b.totalCollect / b.dailyAmount);
-    const rows = [['Day','Date Collected','Time Collected','Amount (₹)','Status']];
-    for(let i=0; i<totalDays; i++){
-      const entry = b.payments && b.payments[String(i)];
-      if(entry && entry.paid){
-        const d = new Date(entry.stamp);
-        rows.push([i+1, d.toLocaleDateString('en-IN'), d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}), entry.amount, 'Paid']);
-      } else { rows.push([i+1, '', '', '', 'Pending']); }
+      <div class="stats-row">
+
+        <div class="stat-chip">
+
+          <div class="lbl">
+            Given out
+          </div>
+
+          <div
+            class="val"
+            id="s-given">
+            ₹0
+          </div>
+
+        </div>
+
+        <div class="stat-chip">
+
+          <div class="lbl">
+            Collected
+          </div>
+
+          <div
+            class="val"
+            id="s-collected">
+            ₹0
+          </div>
+
+        </div>
+
+        <div class="stat-chip pending">
+
+          <div class="lbl">
+            Pending
+          </div>
+
+          <div
+            class="val"
+            id="s-pending">
+            ₹0
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- BORROWERS -->
+
+      <div class="section-label">
+
+        <span>
+          Borrowers
+        </span>
+
+        <button
+          class="export-link"
+          onclick="exportExcel()">
+          Export
+        </button>
+
+      </div>
+
+      <div
+        class="list"
+        id="borrower-list">
+      </div>
+
+      <div
+        class="empty"
+        id="empty-state"
+        style="display:none;">
+        No borrowers yet.
+        Tap + to add one.
+      </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         HISTORY TAB
+    ====================================================== -->
+
+    <div
+      class="tabscreen"
+      id="tab-history">
+
+      <div class="navbar">
+
+        <h1>
+          History
+        </h1>
+
+      </div>
+
+      <div class="hist-chips">
+
+        <div class="hist-chip">
+
+          <div class="lbl">
+            Yesterday
+          </div>
+
+          <div
+            class="members"
+            id="h-yesterday-members">
+            0
+          </div>
+
+          <div
+            class="amt"
+            id="h-yesterday-amt">
+            ₹0
+          </div>
+
+        </div>
+
+        <div class="hist-chip">
+
+          <div class="lbl">
+            Today
+          </div>
+
+          <div
+            class="members"
+            id="h-today-members">
+            0
+          </div>
+
+          <div
+            class="amt"
+            id="h-today-amt">
+            ₹0
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="section-label">
+
+        <span>
+          By date
+        </span>
+
+      </div>
+
+      <div id="history-list">
+      </div>
+
+      <div
+        class="empty"
+        id="history-empty"
+        style="display:none;">
+        No collections logged yet.
+      </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         BOTTOM TAB BAR
+    ====================================================== -->
+
+    <div class="tabbar">
+
+      <button
+        class="tab-item active"
+        id="tabbtn-home"
+        onclick="switchTab('home')">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+
+          <path d="M3 11l9-8 9 8"/>
+          <path d="M5 10v10h14V10"/>
+
+        </svg>
+
+        <span>
+          Home
+        </span>
+
+      </button>
+
+
+      <button
+        class="tab-item"
+        id="tabbtn-history"
+        onclick="switchTab('history')">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+
+          <circle
+            cx="12"
+            cy="12"
+            r="9"/>
+
+          <path
+            d="M12 7v5l3 3"/>
+
+        </svg>
+
+        <span>
+          History
+        </span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       DETAIL SCREEN
+  ====================================================== -->
+
+  <div
+    class="push-screen"
+    id="screen-detail">
+
+    <div class="detail-navbar">
+
+      <button
+        class="back-btn tappable"
+        onclick="closeDetail()">
+        ‹ Back
+      </button>
+
+    </div>
+
+    <div class="detail-header">
+
+      <div
+        class="dname"
+        id="d-name">
+      </div>
+
+      <div
+        class="dsub"
+        id="d-sub">
+      </div>
+
+    </div>
+
+
+    <!-- DETAIL STATS -->
+
+    <div class="stat-grid">
+
+      <div class="stat">
+
+        <div class="label">
+          Collected so far
+        </div>
+
+        <div
+          class="value"
+          id="d-collected">
+        </div>
+
+      </div>
+
+
+      <div class="stat">
+
+        <div class="label">
+          Remaining
+        </div>
+
+        <div
+          class="value"
+          id="d-remaining">
+        </div>
+
+      </div>
+
+
+      <div class="stat">
+
+        <div class="label">
+          Days paid
+        </div>
+
+        <div
+          class="value"
+          id="d-days">
+        </div>
+
+      </div>
+
+
+      <div class="stat">
+
+        <div class="label">
+          Profit locked in
+        </div>
+
+        <div
+          class="value"
+          id="d-profit">
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- TODAY BUTTON -->
+
+    <div class="today-action">
+
+      <button
+        class="mark-today-btn tappable"
+        id="mark-today-btn"
+        onclick="markNextUnpaid()">
+      </button>
+
+    </div>
+
+
+    <!-- DAY GRID -->
+
+    <div class="day-grid-wrap">
+
+      <div class="glabel">
+        Tap a day to tick it — date &amp; time save automatically.
+        Tap a ticked day again to fix or undo it.
+      </div>
+
+      <div
+        class="day-grid"
+        id="day-grid">
+      </div>
+
+    </div>
+
+
+    <!-- COLLECTION LOG -->
+
+    <div class="log-wrap">
+
+      <div class="glabel">
+        Collection log
+      </div>
+
+      <div id="log-list">
+      </div>
+
+    </div>
+
+
+    <!-- DELETE -->
+
+    <div class="delete-zone">
+
+      <button
+        class="delete-btn"
+        onclick="confirmDelete()">
+        Delete this borrower
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       ADD BORROWER SHEET
+  ====================================================== -->
+
+  <div
+    class="sheet-backdrop"
+    id="sheet-backdrop"
+    onclick="closeAddSheet()">
+  </div>
+
+  <div
+    class="sheet"
+    id="sheet-add">
+
+    <div class="sheet-handle">
+    </div>
+
+    <div class="sheet-navbar">
+
+      <button
+        class="cancel"
+        onclick="closeAddSheet()">
+        Cancel
+      </button>
+
+      <h2>
+        New borrower
+      </h2>
+
+      <button
+        class="save"
+        onclick="saveBorrower()">
+        Save
+      </button>
+
+    </div>
+
+
+    <div class="form-wrap">
+
+      <div class="field-group">
+
+        <!-- NAME -->
+
+        <div class="field">
+
+          <label>
+            Name
+          </label>
+
+          <input
+            type="text"
+            id="f-name"
+            placeholder="e.g. Kamesh"
+            autocomplete="off">
+
+        </div>
+
+
+        <!-- GIVEN -->
+
+        <div class="field">
+
+          <label>
+            Amount given to them (₹)
+          </label>
+
+          <input
+            type="number"
+            id="f-given"
+            placeholder="9000"
+            inputmode="decimal"
+            min="0"
+            step="0.01">
+
+        </div>
+
+
+        <!-- TOTAL -->
+
+        <div class="field">
+
+          <label>
+            Total to collect back (₹)
+          </label>
+
+          <input
+            type="number"
+            id="f-total"
+            placeholder="10000"
+            inputmode="decimal"
+            min="0"
+            step="0.01">
+
+        </div>
+
+
+        <!-- DAILY -->
+
+        <div class="field">
+
+          <label>
+            Daily collection amount (₹)
+          </label>
+
+          <input
+            type="number"
+            id="f-daily"
+            placeholder="100"
+            inputmode="decimal"
+            min="0"
+            step="0.01">
+
+        </div>
+
+
+        <!-- START -->
+
+        <div class="field">
+
+          <label>
+            Start date
+          </label>
+
+          <input
+            type="date"
+            id="f-start">
+
+        </div>
+
+      </div>
+
+
+      <div class="hint">
+        Days are calculated automatically.
+        The final collection can be smaller than
+        the daily amount if required.
+      </div>
+
+
+      <div
+        class="error-msg"
+        id="form-error">
+        Please fill in all fields with valid numbers.
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       DAY EDIT OVERLAY
+  ====================================================== -->
+
+  <div
+    class="overlay"
+    id="day-overlay">
+
+    <div class="box">
+
+      <h3 id="day-overlay-title">
+        Day 1
+      </h3>
+
+      <div class="field-group">
+
+        <div class="field">
+
+          <label>
+            Date &amp; time collected
+          </label>
+
+          <input
+            type="datetime-local"
+            id="day-datetime">
+
+        </div>
+
+
+        <div class="field">
+
+          <label>
+            Amount collected (₹)
+          </label>
+
+          <input
+            type="number"
+            id="day-amount"
+            inputmode="decimal"
+            min="0"
+            step="0.01">
+
+        </div>
+
+      </div>
+
+
+      <div class="box-actions">
+
+        <button
+          onclick="closeDayOverlay()">
+          Cancel
+        </button>
+
+        <button
+          class="primary"
+          onclick="saveDayOverlay()">
+          Save
+        </button>
+
+      </div>
+
+
+      <div
+        class="box-actions"
+        style="margin-top:8px;"
+        id="unmark-row">
+
+        <button
+          class="danger"
+          style="flex:1;"
+          onclick="unmarkDayOverlay()">
+          Undo this tick
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       DELETE CONFIRMATION
+  ====================================================== -->
+
+  <div
+    class="overlay"
+    id="confirm-overlay">
+
+    <div class="box">
+
+      <p>
+        Delete this borrower and all their collection history?
+        This can't be undone.
+      </p>
+
+      <div class="box-actions">
+
+        <button
+          onclick="closeConfirm()">
+          Cancel
+        </button>
+
+        <button
+          class="danger"
+          onclick="doDelete()">
+          Delete
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       JAVASCRIPT
+  ====================================================== -->
+
+  <script>
+
+    /* =====================================================
+       GLOBAL DATA
+    ====================================================== */
+
+    let borrowers = [];
+
+    let currentId = null;
+
+    let currentDayIndex = null;
+
+    const STORAGE_KEY =
+      "kamesh_finance_borrowers_v2";
+
+
+    /* =====================================================
+       BASIC HELPERS
+    ====================================================== */
+
+    function fmt(n) {
+
+      const number = Number(n) || 0;
+
+      return "₹" +
+        Math.round(number).toLocaleString("en-IN");
     }
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), safeSheetName(b.name, usedNames));
-  });
-  XLSX.writeFile(wb, 'kamesh-finance-' + todayStr() + '.xlsx');
-}
 
-loadData();
-</script>
+
+    /*
+      IMPORTANT:
+      Uses LOCAL browser date instead of UTC.
+      This prevents India/IST date problems.
+    */
+
+    function todayStr() {
+
+      const d = new Date();
+
+      const pad =
+        n => String(n).padStart(2, "0");
+
+      return (
+        d.getFullYear() +
+        "-" +
+        pad(d.getMonth() + 1) +
+        "-" +
+        pad(d.getDate())
+      );
+    }
+
+
+    function yesterdayStr() {
+
+      const d = new Date();
+
+      d.setDate(
+        d.getDate() - 1
+      );
+
+      const pad =
+        n => String(n).padStart(2, "0");
+
+      return (
+        d.getFullYear() +
+        "-" +
+        pad(d.getMonth() + 1) +
+        "-" +
+        pad(d.getDate())
+      );
+    }
+
+
+    /*
+      Local date + time.
+    */
+
+    function nowLocalStamp() {
+
+      const d = new Date();
+
+      const pad =
+        n => String(n).padStart(2, "0");
+
+      return (
+        d.getFullYear() +
+        "-" +
+        pad(d.getMonth() + 1) +
+        "-" +
+        pad(d.getDate()) +
+        "T" +
+        pad(d.getHours()) +
+        ":" +
+        pad(d.getMinutes())
+      );
+    }
+
+
+    function shortDateLabel(dateValue) {
+
+      const d =
+        new Date(
+          dateValue + "T00:00:00"
+        );
+
+      if (isNaN(d.getTime())) {
+        return dateValue;
+      }
+
+      return (
+        d.getDate() +
+        "/" +
+        (d.getMonth() + 1)
+      );
+    }
+
+
+    function fullStampLabel(stamp) {
+
+      if (!stamp) {
+        return "Unknown date";
+      }
+
+      const d = new Date(stamp);
+
+      if (isNaN(d.getTime())) {
+        return stamp;
+      }
+
+      return (
+        d.toLocaleDateString(
+          "en-IN",
+          {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+          }
+        ) +
+        " · " +
+        d.toLocaleTimeString(
+          "en-IN",
+          {
+            hour: "2-digit",
+            minute: "2-digit"
+          }
+        )
+      );
+    }
+
+
+    function escapeHtml(value) {
+
+      const d =
+        document.createElement("div");
+
+      d.textContent =
+        String(value ?? "");
+
+      return d.innerHTML;
+    }
+
+
+    /* =====================================================
+       DAY CALCULATION
+    ====================================================== */
+
+    function getTotalDays(b) {
+
+      if (
+        !b ||
+        !Number.isFinite(Number(b.totalCollect)) ||
+        !Number.isFinite(Number(b.dailyAmount)) ||
+        Number(b.dailyAmount) <= 0
+      ) {
+        return 0;
+      }
+
+      return Math.ceil(
+        Number(b.totalCollect) /
+        Number(b.dailyAmount)
+      );
+    }
+
+
+    function dayIndexFromStart(startDate) {
+
+      if (!startDate) {
+        return 0;
+      }
+
+      const start =
+        new Date(
+          startDate + "T00:00:00"
+        );
+
+      const now =
+        new Date(
+          todayStr() + "T00:00:00"
+        );
+
+      return Math.floor(
+        (
+          now - start
+        ) /
+        (1000 * 60 * 60 * 24)
+      );
+    }
+
+
+    /* =====================================================
+       PAYMENT HELPERS
+    ====================================================== */
+
+    function paidEntries(b) {
+
+      if (!b || !b.payments) {
+        return [];
+      }
+
+      return Object.entries(
+        b.payments
+      ).filter(
+        ([key, value]) =>
+          value &&
+          value.paid === true
+      );
+    }
+
+
+    function collectedAmount(b) {
+
+      return paidEntries(b)
+        .reduce(
+          (sum, [key, value]) =>
+            sum +
+            Number(value.amount || 0),
+          0
+        );
+    }
+
+
+    /*
+      REALIZED PROFIT
+
+      Example:
+
+      Given = ₹9000
+      Total = ₹10000
+      Collected = ₹5000
+
+      Profit rate = 1000 / 10000 = 10%
+
+      Realized profit = ₹500
+    */
+
+    function realizedProfit(b) {
+
+      const total =
+        Number(b.totalCollect) || 0;
+
+      const given =
+        Number(b.amountGiven) || 0;
+
+      const collected =
+        collectedAmount(b);
+
+      if (
+        total <= 0 ||
+        collected <= 0
+      ) {
+        return 0;
+      }
+
+      const profit =
+        total - given;
+
+      const profitRate =
+        profit / total;
+
+      return (
+        collected * profitRate
+      );
+    }
+
+
+    function findNextUnpaid(
+      b,
+      totalDays
+    ) {
+
+      for (
+        let i = 0;
+        i < totalDays;
+        i++
+      ) {
+
+        const entry =
+          b.payments &&
+          b.payments[String(i)];
+
+        if (
+          !(entry && entry.paid)
+        ) {
+          return i;
+        }
+      }
+
+      return -1;
+    }
+
+
+    /*
+      Calculates the correct amount
+      for a particular day.
+
+      Prevents the final payment
+      from exceeding totalCollect.
+    */
+
+    function amountForDay(
+      b,
+      dayIndex
+    ) {
+
+      const alreadyCollected =
+        collectedAmount(b);
+
+      const remaining =
+        Math.max(
+          0,
+          Number(b.totalCollect) -
+          alreadyCollected
+        );
+
+      if (remaining <= 0) {
+        return 0;
+      }
+
+      /*
+        For normal days use daily amount.
+        For final day use whatever remains.
+      */
+
+      return Math.min(
+        Number(b.dailyAmount),
+        remaining
+      );
+    }
+
+
+    /* =====================================================
+       STORAGE
+    ====================================================== */
+
+    function loadData() {
+
+      try {
+
+        const raw =
+          localStorage.getItem(
+            STORAGE_KEY
+          );
+
+        if (!raw) {
+
+          borrowers = [];
+
+        } else {
+
+          const parsed =
+            JSON.parse(raw);
+
+          borrowers =
+            Array.isArray(parsed)
+              ? parsed
+              : [];
+
+        }
+
+        /*
+          Keep old data compatible.
+        */
+
+        borrowers =
+          borrowers.map(
+            b => {
+
+              if (!b.payments) {
+                b.payments = {};
+              }
+
+              return b;
+            }
+          );
+
+        renderHome();
+        renderHistory();
+
+      } catch (error) {
+
+        console.error(
+          "Failed to load data:",
+          error
+        );
+
+        borrowers = [];
+
+        document
+          .getElementById(
+            "storage-warning"
+          )
+          .classList
+          .add("show");
+
+        renderHome();
+        renderHistory();
+      }
+    }
+
+
+    function saveData() {
+
+      try {
+
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(borrowers)
+        );
+
+        document
+          .getElementById(
+            "storage-warning"
+          )
+          .classList
+          .remove("show");
+
+        return true;
+
+      } catch (error) {
+
+        console.error(
+          "Failed to save data:",
+          error
+        );
+
+        document
+          .getElementById(
+            "storage-warning"
+          )
+          .classList
+          .add("show");
+
+        return false;
+      }
+    }
+
+
+    /* =====================================================
+       TAB SWITCH
+    ====================================================== */
+
+    function switchTab(tab) {
+
+      document
+        .querySelectorAll(
+          ".tabscreen"
+        )
+        .forEach(
+          screen =>
+            screen.classList
+              .remove("active")
+        );
+
+      document
+        .querySelectorAll(
+          ".tab-item"
+        )
+        .forEach(
+          button =>
+            button.classList
+              .remove("active")
+        );
+
+      const screen =
+        document.getElementById(
+          "tab-" + tab
+        );
+
+      const button =
+        document.getElementById(
+          "tabbtn-" + tab
+        );
+
+      if (screen) {
+        screen.classList
+          .add("active");
+      }
+
+      if (button) {
+        button.classList
+          .add("active");
+      }
+
+      if (tab === "home") {
+        renderHome();
+      }
+
+      if (tab === "history") {
+        renderHistory();
+      }
+    }
+
+
+    /* =====================================================
+       ADD BORROWER
+    ====================================================== */
+
+    function openAddSheet() {
+
+      document.getElementById(
+        "f-name"
+      ).value = "";
+
+      document.getElementById(
+        "f-given"
+      ).value = "";
+
+      document.getElementById(
+        "f-total"
+      ).value = "";
+
+      document.getElementById(
+        "f-daily"
+      ).value = "";
+
+      document.getElementById(
+        "f-start"
+      ).value = todayStr();
+
+      const error =
+        document.getElementById(
+          "form-error"
+        );
+
+      error.style.display = "none";
+
+      error.textContent =
+        "Please fill in all fields with valid numbers.";
+
+      document
+        .getElementById(
+          "sheet-backdrop"
+        )
+        .classList
+        .add("active");
+
+      document
+        .getElementById(
+          "sheet-add"
+        )
+        .classList
+        .add("active");
+    }
+
+
+    function closeAddSheet() {
+
+      document
+        .getElementById(
+          "sheet-backdrop"
+        )
+        .classList
+        .remove("active");
+
+      document
+        .getElementById(
+          "sheet-add"
+        )
+        .classList
+        .remove("active");
+    }
+
+
+    function showFormError(message) {
+
+      const error =
+        document.getElementById(
+          "form-error"
+        );
+
+      error.textContent =
+        message;
+
+      error.style.display =
+        "block";
+    }
+
+
+    function saveBorrower() {
+
+      const name =
+        document
+          .getElementById("f-name")
+          .value
+          .trim();
+
+      const given =
+        parseFloat(
+          document
+            .getElementById("f-given")
+            .value
+        );
+
+      const total =
+        parseFloat(
+          document
+            .getElementById("f-total")
+            .value
+        );
+
+      const daily =
+        parseFloat(
+          document
+            .getElementById("f-daily")
+            .value
+        );
+
+      const start =
+        document
+          .getElementById("f-start")
+          .value ||
+        todayStr();
+
+
+      /* Basic validation */
+
+      if (!name) {
+
+        showFormError(
+          "Please enter the borrower name."
+        );
+
+        return;
+      }
+
+
+      if (
+        !Number.isFinite(given) ||
+        given <= 0
+      ) {
+
+        showFormError(
+          "Amount given must be greater than 0."
+        );
+
+        return;
+      }
+
+
+      if (
+        !Number.isFinite(total) ||
+        total <= 0
+      ) {
+
+        showFormError(
+          "Total to collect must be greater than 0."
+        );
+
+        return;
+      }
+
+
+      if (
+        !Number.isFinite(daily) ||
+        daily <= 0
+      ) {
+
+        showFormError(
+          "Daily collection must be greater than 0."
+        );
+
+        return;
+      }
+
+
+      /*
+        Total must normally be at least
+        the amount given.
+      */
+
+      if (total < given) {
+
+        showFormError(
+          "Total to collect cannot be less than amount given."
+        );
+
+        return;
+      }
+
+
+      /*
+        Daily collection cannot be
+        greater than total.
+      */
+
+      if (daily > total) {
+
+        showFormError(
+          "Daily collection cannot be greater than total to collect."
+        );
+
+        return;
+      }
+
+
+      const borrower = {
+
+        id:
+          "b_" +
+          Date.now() +
+          "_" +
+          Math.random()
+            .toString(36)
+            .slice(2, 7),
+
+        name: name,
+
+        amountGiven: given,
+
+        totalCollect: total,
+
+        dailyAmount: daily,
+
+        startDate: start,
+
+        payments: {}
+
+      };
+
+
+      borrowers.push(
+        borrower
+      );
+
+      saveData();
+
+      closeAddSheet();
+
+      renderHome();
+      renderHistory();
+    }
+
+
+    /* =====================================================
+       HOME RENDER
+    ====================================================== */
+
+    function renderHome() {
+
+      let totalGiven = 0;
+
+      let totalCollected = 0;
+
+      let totalToCollect = 0;
+
+      let totalPotentialProfit = 0;
+
+      let totalRealizedProfit = 0;
+
+
+      borrowers.forEach(
+        b => {
+
+          totalGiven +=
+            Number(
+              b.amountGiven
+            ) || 0;
+
+          totalToCollect +=
+            Number(
+              b.totalCollect
+            ) || 0;
+
+          totalCollected +=
+            collectedAmount(b);
+
+          totalPotentialProfit +=
+            Math.max(
+              0,
+              (
+                Number(b.totalCollect) -
+                Number(b.amountGiven)
+              )
+            );
+
+          totalRealizedProfit +=
+            realizedProfit(b);
+        }
+      );
+
+
+      const pending =
+        Math.max(
+          0,
+          totalToCollect -
+          totalCollected
+        );
+
+
+      document.getElementById(
+        "hero-profit"
+      ).textContent =
+        fmt(totalRealizedProfit);
+
+
+      document.getElementById(
+        "hero-sub"
+      ).innerHTML =
+        `<b>${fmt(totalPotentialProfit)}</b> total profit once every cycle finishes`;
+
+
+      document.getElementById(
+        "s-given"
+      ).textContent =
+        fmt(totalGiven);
+
+
+      document.getElementById(
+        "s-collected"
+      ).textContent =
+        fmt(totalCollected);
+
+
+      document.getElementById(
+        "s-pending"
+      ).textContent =
+        fmt(pending);
+
+
+      const list =
+        document.getElementById(
+          "borrower-list"
+        );
+
+      const empty =
+        document.getElementById(
+          "empty-state"
+        );
+
+
+      if (
+        borrowers.length === 0
+      ) {
+
+        list.innerHTML = "";
+
+        empty.style.display =
+          "block";
+
+        return;
+      }
+
+
+      empty.style.display =
+        "none";
+
+
+      list.innerHTML =
+        borrowers
+          .map(
+            b => {
+
+              const totalDays =
+                getTotalDays(b);
+
+              const paidDays =
+                paidEntries(b).length;
+
+              const pct =
+                totalDays > 0
+                  ? Math.min(
+                      100,
+                      Math.round(
+                        (
+                          paidDays /
+                          totalDays
+                        ) *
+                        100
+                      )
+                    )
+                  : 0;
+
+              const collected =
+                collectedAmount(b);
+
+
+              return `
+
+                <div
+                  class="borrower-card tappable"
+                  onclick="openDetail('${escapeHtml(b.id)}')">
+
+                  <div class="row1">
+
+                    <span class="name">
+                      ${escapeHtml(b.name)}
+                    </span>
+
+                    <span class="amt">
+                      ${fmt(b.dailyAmount)}/day
+                    </span>
+
+                  </div>
+
+                  <div class="progress-track">
+
+                    <div
+                      class="progress-fill"
+                      style="width:${pct}%">
+                    </div>
+
+                  </div>
+
+                  <div class="row2">
+
+                    <span class="done">
+                      ${paidDays}/${totalDays} days
+                    </span>
+
+                    <span>
+                      ${fmt(collected)}
+                      of
+                      ${fmt(b.totalCollect)}
+                    </span>
+
+                  </div>
+
+                </div>
+
+              `;
+            }
+          )
+          .join("");
+    }
+
+
+    /* =====================================================
+       DETAIL
+    ====================================================== */
+
+    function openDetail(id) {
+
+      currentId = id;
+
+      document
+        .getElementById(
+          "screen-detail"
+        )
+        .classList
+        .add("active");
+
+      renderDetail();
+    }
+
+
+    function closeDetail() {
+
+      document
+        .getElementById(
+          "screen-detail"
+        )
+        .classList
+        .remove("active");
+
+      renderHome();
+
+      renderHistory();
+
+      currentId = null;
+    }
+
+
+    function renderDetail() {
+
+      const b =
+        borrowers.find(
+          x => x.id === currentId
+        );
+
+
+      if (!b) {
+
+        closeDetail();
+
+        return;
+      }
+
+
+      const totalDays =
+        getTotalDays(b);
+
+      const paidDays =
+        paidEntries(b).length;
+
+      const collected =
+        collectedAmount(b);
+
+      const remaining =
+        Math.max(
+          0,
+          Number(b.totalCollect) -
+          collected
+        );
+
+      const profitLocked =
+        realizedProfit(b);
+
+
+      document.getElementById(
+        "d-name"
+      ).textContent =
+        b.name;
+
+
+      document.getElementById(
+        "d-sub"
+      ).textContent =
+        `Given ${fmt(b.amountGiven)} · ${fmt(b.dailyAmount)}/day for ${totalDays} days · started ${shortDateLabel(b.startDate)}`;
+
+
+      document.getElementById(
+        "d-collected"
+      ).textContent =
+        fmt(collected);
+
+
+      document.getElementById(
+        "d-remaining"
+      ).textContent =
+        fmt(remaining);
+
+
+      document.getElementById(
+        "d-days"
+      ).textContent =
+        paidDays +
+        " / " +
+        totalDays;
+
+
+      document.getElementById(
+        "d-profit"
+      ).textContent =
+        fmt(profitLocked);
+
+
+      /* =========================
+         NEXT UNPAID BUTTON
+      ========================== */
+
+      const nextUnpaidIdx =
+        findNextUnpaid(
+          b,
+          totalDays
+        );
+
+      const btn =
+        document.getElementById(
+          "mark-today-btn"
+        );
+
+
+      if (
+        nextUnpaidIdx === -1 ||
+        remaining <= 0
+      ) {
+
+        btn.textContent =
+          "Cycle complete";
+
+        btn.classList.add("done");
+
+      } else {
+
+        const amount =
+          amountForDay(
+            b,
+            nextUnpaidIdx
+          );
+
+        btn.textContent =
+          `Tick day ${nextUnpaidIdx + 1} collected now (${fmt(amount)})`;
+
+        btn.classList.remove(
+          "done"
+        );
+      }
+
+
+      /* =========================
+         DAY GRID
+      ========================== */
+
+      const todayIdx =
+        dayIndexFromStart(
+          b.startDate
+        );
+
+      const grid =
+        document.getElementById(
+          "day-grid"
+        );
+
+
+      let cells = "";
+
+
+      for (
+        let i = 0;
+        i < totalDays;
+        i++
+      ) {
+
+        const entry =
+          b.payments &&
+          b.payments[String(i)];
+
+        const paid =
+          !!(
+            entry &&
+            entry.paid
+          );
+
+        const isToday =
+          i === todayIdx;
+
+
+        cells += `
+
+          <div
+            class="day-cell
+              ${paid ? "paid" : ""}
+              ${isToday ? "today-marker" : ""}"
+            onclick="cellTap(${i})">
+
+            ${paid ? "✓" : i + 1}
+
+          </div>
+
+        `;
+      }
+
+
+      grid.innerHTML =
+        cells;
+
+
+      /* =========================
+         COLLECTION LOG
+      ========================== */
+
+      const entries =
+        paidEntries(b)
+          .map(
+            ([key, value]) => ({
+              idx: Number(key),
+              stamp:
+                value.stamp ||
+                value.date ||
+                "",
+              amount:
+                Number(
+                  value.amount || 0
+                )
+            })
+          );
+
+
+      entries.sort(
+        (a, c) =>
+          a.stamp < c.stamp
+            ? 1
+            : -1
+      );
+
+
+      const logList =
+        document.getElementById(
+          "log-list"
+        );
+
+
+      if (
+        entries.length === 0
+      ) {
+
+        logList.innerHTML =
+          `<div class="log-empty">
+             No collections logged yet.
+           </div>`;
+
+      } else {
+
+        logList.innerHTML =
+          entries
+            .map(
+              e => `
+
+                <div
+                  class="log-row"
+                  onclick="openDayOverlay(${e.idx})">
+
+                  <span class="ld">
+                    Day ${e.idx + 1}
+                    ·
+                    ${fullStampLabel(e.stamp)}
+                  </span>
+
+                  <span class="la">
+                    ${fmt(e.amount)}
+                  </span>
+
+                </div>
+
+              `
+            )
+            .join("");
+      }
+    }
+
+
+    /* =====================================================
+       PAYMENT
+    ====================================================== */
+
+    function cellTap(i) {
+
+      const b =
+        borrowers.find(
+          x => x.id === currentId
+        );
+
+
+      if (!b) {
+        return;
+      }
+
+
+      const totalDays =
+        getTotalDays(b);
+
+
+      if (
+        i < 0 ||
+        i >= totalDays
+      ) {
+        return;
+      }
+
+
+      const entry =
+        b.payments &&
+        b.payments[String(i)];
+
+
+      /*
+        Existing payment:
+        open editor.
+      */
+
+      if (
+        entry &&
+        entry.paid
+      ) {
+
+        openDayOverlay(i);
+
+        return;
+      }
+
+
+      /*
+        New payment.
+      */
+
+      if (!b.payments) {
+        b.payments = {};
+      }
+
+
+      const amount =
+        amountForDay(
+          b,
+          i
+        );
+
+
+      if (amount <= 0) {
+        return;
+      }
+
+
+      b.payments[
+        String(i)
+      ] = {
+
+        paid: true,
+
+        stamp:
+          nowLocalStamp(),
+
+        amount:
+          amount
+
+      };
+
+
+      saveData();
+
+      renderDetail();
+
+      renderHome();
+
+      renderHistory();
+    }
+
+
+    function markNextUnpaid() {
+
+      const b =
+        borrowers.find(
+          x => x.id === currentId
+        );
+
+
+      if (!b) {
+        return;
+      }
+
+
+      const totalDays =
+        getTotalDays(b);
+
+
+      const idx =
+        findNextUnpaid(
+          b,
+          totalDays
+        );
+
+
+      if (idx === -1) {
+        return;
+      }
+
+
+      cellTap(idx);
+    }
+
+
+    /* =====================================================
+       DAY EDIT OVERLAY
+    ====================================================== */
+
+    function openDayOverlay(i) {
+
+      const b =
+        borrowers.find(
+          x => x.id === currentId
+        );
+
+
+      if (!b) {
+        return;
+      }
+
+
+      currentDayIndex = i;
+
+
+      const entry =
+        b.payments &&
+        b.payments[String(i)];
+
+
+      document.getElementById(
+        "day-overlay-title"
+      ).textContent =
+        "Day " +
+        (i + 1);
+
+
+      document.getElementById(
+        "day-datetime"
+      ).value =
+        entry
+          ? (
+              entry.stamp ||
+              nowLocalStamp()
+            )
+          : nowLocalStamp();
+
+
+      document.getElementById(
+        "day-amount"
+      ).value =
+        entry
+          ? Number(entry.amount || 0)
+          : amountForDay(b, i);
+
+
+      document.getElementById(
+        "unmark-row"
+      ).style.display =
+        entry && entry.paid
+          ? "flex"
+          : "none";
+
+
+      document
+        .getElementById(
+          "day-overlay"
+        )
+        .classList
+        .add("active");
+    }
+
+
+    function closeDayOverlay() {
+
+      document
+        .getElementById(
+          "day-overlay"
+        )
+        .classList
+        .remove("active");
+
+      currentDayIndex =
+        null;
+    }
+
+
+    function saveDayOverlay() {
+
+      const b =
+        borrowers.find(
+          x => x.id === currentId
+        );
+
+
+      if (!b) {
+        return;
+      }
+
+
+      const stamp =
+        document
+          .getElementById(
+            "day-datetime"
+          )
+          .value ||
+        nowLocalStamp();
+
+
+      const amount =
+        parseFloat(
+          document
+            .getElementById(
+              "day-amount"
+            )
+            .value
+        );
+
+
+      if (
+        !Number.isFinite(amount) ||
+        amount <= 0
+      ) {
+
+        alert(
+          "Please enter a valid collection amount."
+        );
+
+        return;
+      }
+
+
+      /*
+        Calculate how much was already
+        collected excluding the current
+        payment being edited.
+      */
+
+      let alreadyCollected =
+        0;
+
+
+      paidEntries(b)
+        .forEach(
+          ([key, value]) => {
+
+            if (
+              Number(key) !==
+              Number(currentDayIndex)
+            ) {
+
+              alreadyCollected +=
+                Number(
+                  value.amount || 0
+                );
+            }
+          }
+        );
+
+
+      const remaining =
+        Math.max(
+          0,
+          Number(b.totalCollect) -
+          alreadyCollected
+        );
+
+
+      /*
+        Don't allow total collected
+        to exceed totalCollect.
+      */
+
+      if (
+        amount > remaining
+      ) {
+
+        alert(
+          `Maximum allowed for this payment is ${fmt(remaining)}.`
+        );
+
+        return;
+      }
+
+
+      if (!b.payments) {
+        b.payments = {};
+      }
+
+
+      b.payments[
+        String(currentDayIndex)
+      ] = {
+
+        paid: true,
+
+        stamp: stamp,
+
+        amount: amount
+
+      };
+
+
+      saveData();
+
+      closeDayOverlay();
+
+      renderDetail();
+
+      renderHome();
+
+      renderHistory();
+    }
+
+
+    function unmarkDayOverlay() {
+
+      const b =
+        borrowers.find(
+          x => x.id === currentId
+        );
+
+
+      if (!b) {
+        return;
+      }
+
+
+      if (b.payments) {
+
+        delete b.payments[
+          String(currentDayIndex)
+        ];
+      }
+
+
+      saveData();
+
+      closeDayOverlay();
+
+      renderDetail();
+
+      renderHome();
+
+      renderHistory();
+    }
+
+
+    /* =====================================================
+       DELETE BORROWER
+    ====================================================== */
+
+    function confirmDelete() {
+
+      document
+        .getElementById(
+          "confirm-overlay"
+        )
+        .classList
+        .add("active");
+    }
+
+
+    function closeConfirm() {
+
+      document
+        .getElementById(
+          "confirm-overlay"
+        )
+        .classList
+        .remove("active");
+    }
+
+
+    function doDelete() {
+
+      borrowers =
+        borrowers.filter(
+          b =>
+            b.id !== currentId
+        );
+
+
+      saveData();
+
+      closeConfirm();
+
+      closeDetail();
+
+      renderHome();
+
+      renderHistory();
+    }
+
+
+    /* =====================================================
+       HISTORY
+    ====================================================== */
+
+    function buildHistoryIndex() {
+
+      const map = {};
+
+
+      borrowers.forEach(
+        b => {
+
+          paidEntries(b)
+            .forEach(
+              ([key, value]) => {
+
+                const stamp =
+                  value.stamp ||
+                  value.date ||
+                  "";
+
+                const dateKey =
+                  stamp.slice(0, 10);
+
+
+                if (!dateKey) {
+                  return;
+                }
+
+
+                if (
+                  !map[dateKey]
+                ) {
+
+                  map[dateKey] = [];
+                }
+
+
+                map[dateKey].push({
+
+                  borrowerId:
+                    b.id,
+
+                  name:
+                    b.name,
+
+                  amount:
+                    Number(
+                      value.amount || 0
+                    ),
+
+                  stamp:
+                    stamp
+
+                });
+
+              }
+            );
+        }
+      );
+
+
+      return map;
+    }
+
+
+    function renderHistory() {
+
+      const map =
+        buildHistoryIndex();
+
+
+      const y =
+        map[yesterdayStr()] ||
+        [];
+
+
+      const t =
+        map[todayStr()] ||
+        [];
+
+
+      document.getElementById(
+        "h-yesterday-members"
+      ).textContent =
+        y.length;
+
+
+      document.getElementById(
+        "h-yesterday-amt"
+      ).textContent =
+        fmt(
+          y.reduce(
+            (sum, entry) =>
+              sum +
+              Number(
+                entry.amount || 0
+              ),
+            0
+          )
+        );
+
+
+      document.getElementById(
+        "h-today-members"
+      ).textContent =
+        t.length;
+
+
+      document.getElementById(
+        "h-today-amt"
+      ).textContent =
+        fmt(
+          t.reduce(
+            (sum, entry) =>
+              sum +
+              Number(
+                entry.amount || 0
+              ),
+            0
+          )
+        );
+
+
+      const dates =
+        Object.keys(map)
+          .sort(
+            (a, c) =>
+              a < c ? 1 : -1
+          );
+
+
+      const listEl =
+        document.getElementById(
+          "history-list"
+        );
+
+
+      const emptyEl =
+        document.getElementById(
+          "history-empty"
+        );
+
+
+      if (
+        dates.length === 0
+      ) {
+
+        listEl.innerHTML = "";
+
+        emptyEl.style.display =
+          "block";
+
+        return;
+      }
+
+
+      emptyEl.style.display =
+        "none";
+
+
+      listEl.innerHTML =
+        dates
+          .map(
+            dateKey => {
+
+              const entries =
+                map[dateKey]
+                  .slice()
+                  .sort(
+                    (a, c) =>
+                      a.stamp < c.stamp
+                        ? 1
+                        : -1
+                  );
+
+
+              const total =
+                entries.reduce(
+                  (sum, entry) =>
+                    sum +
+                    Number(
+                      entry.amount || 0
+                    ),
+                  0
+                );
+
+
+              const d =
+                new Date(
+                  dateKey +
+                  "T12:00:00"
+                );
+
+
+              const label =
+                d.toLocaleDateString(
+                  "en-IN",
+                  {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                    weekday: "short"
+                  }
+                );
+
+
+              const gid =
+                "hg_" +
+                dateKey;
+
+
+              return `
+
+                <div
+                  class="hist-date-group">
+
+                  <div
+                    class="hist-date-head tappable"
+                    onclick="toggleHistGroup('${gid}')">
+
+                    <div class="hd-left">
+
+                      <div
+                        class="hd-date">
+                        ${label}
+                      </div>
+
+                      <div
+                        class="hd-count">
+                        ${entries.length}
+                        member${entries.length === 1 ? "" : "s"}
+                        collected
+                      </div>
+
+                    </div>
+
+                    <div
+                      class="hd-amt">
+                      ${fmt(total)}
+                    </div>
+
+                  </div>
+
+
+                  <div
+                    class="hist-date-body"
+                    id="${gid}">
+
+                    ${entries
+                      .map(
+                        e => `
+
+                          <div
+                            class="hist-entry">
+
+                            <div>
+
+                              <div
+                                class="he-name">
+                                ${escapeHtml(e.name)}
+                              </div>
+
+                              <div
+                                class="he-time">
+                                ${formatTime(e.stamp)}
+                              </div>
+
+                            </div>
+
+                            <div
+                              class="he-amt">
+                              ${fmt(e.amount)}
+                            </div>
+
+                          </div>
+
+                        `
+                      )
+                      .join("")}
+
+                  </div>
+
+                </div>
+
+              `;
+            }
+          )
+          .join("");
+    }
+
+
+    function formatTime(stamp) {
+
+      if (!stamp) {
+        return "";
+      }
+
+      const d =
+        new Date(stamp);
+
+      if (isNaN(d.getTime())) {
+        return "";
+      }
+
+      return d.toLocaleTimeString(
+        "en-IN",
+        {
+          hour: "2-digit",
+          minute: "2-digit"
+        }
+      );
+    }
+
+
+    function toggleHistGroup(id) {
+
+      const element =
+        document.getElementById(id);
+
+      if (!element) {
+        return;
+      }
+
+      element.classList.toggle(
+        "open"
+      );
+    }
+
+
+    /* =====================================================
+       EXCEL EXPORT
+    ====================================================== */
+
+    function safeSheetName(
+      name,
+      usedNames
+    ) {
+
+      let base =
+        String(name)
+          .replace(
+            /[\\\/\?\*\[\]:]/g,
+            " "
+          )
+          .trim()
+          .slice(0, 28) ||
+        "Borrower";
+
+
+      let out = base;
+
+      let n = 1;
+
+
+      while (
+        usedNames.has(out)
+      ) {
+
+        out =
+          base.slice(0, 25) +
+          "_" +
+          (++n);
+      }
+
+
+      usedNames.add(out);
+
+      return out;
+    }
+
+
+    function exportExcel() {
+
+      if (
+        borrowers.length === 0
+      ) {
+
+        alert(
+          "No borrowers to export."
+        );
+
+        return;
+      }
+
+
+      if (
+        typeof XLSX ===
+        "undefined"
+      ) {
+
+        alert(
+          "Excel library could not be loaded. Please check your internet connection."
+        );
+
+        return;
+      }
+
+
+      const wb =
+        XLSX.utils.book_new();
+
+
+      /*
+        SUMMARY
+      */
+
+      const summaryRows = [
+
+        [
+          "Name",
+          "Amount Given (₹)",
+          "Total To Collect (₹)",
+          "Daily Amount (₹)",
+          "Days",
+          "Collected (₹)",
+          "Pending (₹)",
+          "Potential Profit (₹)",
+          "Realized Profit (₹)"
+        ]
+
+      ];
+
+
+      borrowers.forEach(
+        b => {
+
+          const totalDays =
+            getTotalDays(b);
+
+          const collected =
+            collectedAmount(b);
+
+          const pending =
+            Math.max(
+              0,
+              Number(b.totalCollect) -
+              collected
+            );
+
+          const potentialProfit =
+            Math.max(
+              0,
+              Number(b.totalCollect) -
+              Number(b.amountGiven)
+            );
+
+          const realized =
+            realizedProfit(b);
+
+
+          summaryRows.push([
+
+            b.name,
+
+            Number(
+              b.amountGiven
+            ),
+
+            Number(
+              b.totalCollect
+            ),
+
+            Number(
+              b.dailyAmount
+            ),
+
+            totalDays,
+
+            collected,
+
+            pending,
+
+            potentialProfit,
+
+            realized
+
+          ]);
+
+        }
+      );
+
+
+      XLSX.utils.book_append_sheet(
+        wb,
+        XLSX.utils.aoa_to_sheet(
+          summaryRows
+        ),
+        "Summary"
+      );
+
+
+      /*
+        INDIVIDUAL BORROWER SHEETS
+      */
+
+      const usedNames =
+        new Set([
+          "Summary"
+        ]);
+
+
+      borrowers.forEach(
+        b => {
+
+          const totalDays =
+            getTotalDays(b);
+
+
+          const rows = [
+
+            [
+              "Day",
+              "Date Collected",
+              "Time Collected",
+              "Amount (₹)",
+              "Status"
+            ]
+
+          ];
+
+
+          for (
+            let i = 0;
+            i < totalDays;
+            i++
+          ) {
+
+            const entry =
+              b.payments &&
+              b.payments[
+                String(i)
+              ];
+
+
+            if (
+              entry &&
+              entry.paid
+            ) {
+
+              const d =
+                new Date(
+                  entry.stamp
+                );
+
+
+              rows.push([
+
+                i + 1,
+
+                d.toLocaleDateString(
+                  "en-IN"
+                ),
+
+                d.toLocaleTimeString(
+                  "en-IN",
+                  {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                  }
+                ),
+
+                Number(
+                  entry.amount || 0
+                ),
+
+                "Paid"
+
+              ]);
+
+            } else {
+
+              rows.push([
+
+                i + 1,
+
+                "",
+
+                "",
+
+                "",
+
+                "Pending"
+
+              ]);
+
+            }
+
+          }
+
+
+          XLSX.utils.book_append_sheet(
+
+            wb,
+
+            XLSX.utils.aoa_to_sheet(
+              rows
+            ),
+
+            safeSheetName(
+              b.name,
+              usedNames
+            )
+
+          );
+
+        }
+      );
+
+
+      /*
+        DOWNLOAD
+      */
+
+      XLSX.writeFile(
+        wb,
+        "kamesh-finance-" +
+        todayStr() +
+        ".xlsx"
+      );
+    }
+
+
+    /* =====================================================
+       INITIAL LOAD
+    ====================================================== */
+
+    loadData();
+
+  </script>
 
 </body>
 </html>
